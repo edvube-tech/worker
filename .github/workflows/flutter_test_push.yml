@@ -12,6 +12,13 @@ on:
         required: true
         type: string
 
+# One iOS deploy at a time. Fastlane picks build = latest TestFlight build + 1,
+# so overlapping runs read the same number and the later upload is refused
+# (ITMS-90189 "Redundant Binary Upload"). Queue instead of cancelling.
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: macos-latest      # newest macOS image — needed for Xcode 27 / iOS 27 SDK (ITMS-90725)
